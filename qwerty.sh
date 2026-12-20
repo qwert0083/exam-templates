@@ -1,7 +1,7 @@
 #!/bin/bash
 ZADANIE_1
 
-echo -n " Password sa: "
+echo -n "Password sa: "
 read -s SA_PASS
 
 mysql -u sa -p"$SA_PASS"<<SQL
