@@ -1,41 +1,41 @@
 #!/bin/bash
 ZADANIE_1
 
-echo -n  ‘’ Password sa: ‘’
-read -s   SA_PASS
+echo -n " Password sa: "
+read -s SA_PASS
 
-mysql -u sa -p“$SA_PASS”<<SQL
+mysql -u sa -p"$SA_PASS"<<SQL
 CREATE DATABASE IF NOT EXISTS BD;
 USE BD;
 CREATE TABLE IF NOT EXISTS Users(
 id INT PRIMARY KEY AUTO_INCREMENT,
 username CHAR(6),
-password CHAR(6)
+password VARBINARY(100)
 );
 SQL
 
-for i in $(seq 1 10);  do
-USER=“user$i” 
-BD=“BD$i”
-PASSWORD=$(tr -dc ‘A-Za-z0-9’ </dev/urandom | head -c 5)
+for i in $(seq 1 10); do
+USER="user$i"
+DB="BD$i"
+PASSWORD=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 5)
 
-mysql -u sa -p“$SA_PASS”<<SQL
-CREATE USER IF NOT EXISTS ‘$USER’@‘%’ IDENTIFIED BY ‘$PASSWORD’;
+mysql -u sa -p"$SA_PASS"<<SQL
+CREATE USER IF NOT EXISTS '$USER'@'%' IDENTIFIED BY '$PASSWORD';
 CREATE DATABASE IF NOT EXISTS $DB;
-GRANT ALL PRIVILEGES ON $DB.* TO ‘$USER’@‘%’;
-INSERT INTO BD.Users (username, password) VALUES (‘$USER’, ‘$PASSWORD’);
+GRANT ALL PRIVILEGES ON $DB.* TO '$USER'@'%';
+INSERT INTO BD.Users(username, password) VALUES ('$USER', '$PASSWORD');
 SQL
 done
 
 ZADANIE_2
 mysql -u sa -p <<SQL
 UPDATE BD.Users
-set password  =  AES_ENCRYPT(password, ‘secretkey’);
+set password  =  AES_ENCRYPT(password, 'secretkey');
 SQL
 
 
 mysql -u sa -p <<SQL
-SELECT username,  AES_DECRYPT(password, ‘secretkey’) FROM BD.Users;
+SELECT username,  AES_DECRYPT(password, 'secretkey') FROM BD.Users;
 SQL
 
 
